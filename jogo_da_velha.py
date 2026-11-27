@@ -1,60 +1,80 @@
+import tkinter as tk
 import random
-import numpy as np
-#Inicialmente, definiremos a lista do jogador e do computador, e a lista das posições do 3x3.
+#Criando janela
+janela = tk.Tk()
+janela.title('Jogo da velha')
+janela.geometry('640x480')
+visor = tk.Frame(janela)
+jogo = tk.Frame(janela)
+resetar = tk.Frame(janela)
+visor.pack()
+jogo.pack()
+resetar.pack()
+visor_mensagem = tk.Label(visor, text='')
+visor_mensagem.pack(pady= 35)
+#Varíaveis
+botoes = []
+jogadas = [0,1,2,3,4,5,6,7,8]
+vitorias= [
+    [0,1,2],[3,4,5],[6,7,8], #Linha
+    [0,3,6],[1,4,7],[2,5,8], # Coluna
+    [0,4,8],[2,4,6] # Diagonal
+]
 jogador = []
 maquina = []
-posicoes = [1,2,3,4,5,6,7,8,9]
-v = [
-    [1,2,3],[4,5,6],[7,8,9], #Linha
-    [1,4,7],[2,5,8],[3,6,9], # Coluna
-    [1,4,9],[3,5,7] # Diagonal
-]
-tabuleiro = [' ' for _ in range(1,10)]
-
-#Função que verifica a vitória
-def vitoria(lista):
-    global v   
-    for i in range(len(v)):
-        c = set(v[i]).issubset(set(lista))
+#Funções
+def verificar(lista):
+    global vitorias
+    for j in range(len(vitorias)):
+        c = set(vitorias[j]).issubset(set(lista))
         if c == True:
             return True
-    else: 
+    else:
         return False
-#Parte Gráfica do Terminal
-def print_tabuleiro():
-    global tabuleiro
-    linha1 = f" {tabuleiro[0]} | {tabuleiro[1]} | {tabuleiro[2]} "
-    linha2 = f" {tabuleiro[3]} | {tabuleiro[4]} | {tabuleiro[5]} "
-    linha3 = f" {tabuleiro[6]} | {tabuleiro[7]} | {tabuleiro[8]} "
-    print("\n" + linha1)
-    print("---|---|---")
-    print(linha2)
-    print("---|---|---")
-    print(linha3 + "\n")
-#Estrutura do jogo
-while len(posicoes) > 0:
-    try:
-        p = int(input('Insira a posição:'))
-        jogador.append(p)
-        posicoes.remove(p)
-        tabuleiro[p-1] = "X"
-    except:
-        print('Você deve escolher uma posição válida.')
-        continue
-    if vitoria(jogador) == True:
-            print('Vitória do Jogador.')
-            print_tabuleiro()
-            break
-    try:
-        m = random.choice(posicoes)
-        maquina.append(m)
-        posicoes.remove(m)
-        tabuleiro[m-1] = "O"
-        print_tabuleiro()
-    except:
-        pass
-    if vitoria(maquina) == True:
-        print('Vitória da maquina')
-        break
-if len(posicoes) == 0 and vitoria(jogador) == False and vitoria(maquina) == False:
-    print('Empate')
+
+def main(i):
+    global botoes, botao
+    if len(jogadas) > 0:
+        if i in jogadas:
+            botoes[i].config(text='X')
+            jogadas.remove(i)
+            jogador.append(i)
+            if verificar(jogador) == True:
+                visor_mensagem.config(text='Vitória do Jogador!')
+                for j in range(len(botoes)):
+                    botoes[j].config(command=encerrar)
+            elif len(jogadas) > 0:
+                m = random.choice(jogadas)
+                jogadas.remove(m)
+                maquina.append(m)
+                botoes[m].config(text='O')
+                if verificar(maquina) == True:
+                    visor_mensagem.config(text='Vitória da Máquina!')
+                    for j in range(len(botoes)):
+                        botoes[j].config(command=encerrar)
+            else:
+                visor_mensagem.config(text='Empate!')
+                for j in range(len(botoes)):
+                    botoes[j].config(command = encerrar)
+
+def encerrar():
+    pass
+
+def reset():
+    global jogador, maquina, jogadas, botoes, botao
+    jogadas = [0,1,2,3,4,5,6,7,8]
+    jogador = []
+    maquina= []
+    for j in range(9):
+        botoes[j].config(text = '', command= lambda j=j:main(j))
+    visor_mensagem.config(text='')
+#Botões
+for i in range(9):
+    botao =  tk.Button(jogo, text= '', command = lambda i=i: main(i), width = 20, height= 5)
+    botao.grid(row = i//3, column = i%3)
+    botoes.append(botao)
+
+play_again = tk.Button(resetar, text='Jogar de novo', command = reset)
+play_again.pack()
+
+janela.mainloop()
